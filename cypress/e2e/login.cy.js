@@ -4,7 +4,7 @@ describe('Login no hub de leitura', () => {
 
   beforeEach(() => {
     cy.visit('login.html')
-    cy.setCookie('jwt_education_shown', 'true') 
+    cy.setCookie('jwt_education_shown', 'true')
   });
 
   it('Deve fazer login com sucesso com usuário comum - usando comando customizado', () => {
@@ -30,14 +30,13 @@ describe('Login no hub de leitura', () => {
     cy.login('usuario@usuario.com', 'testeuser123')
     cy.wait('@loginMock')
     cy.get('h4').should('contain', 'Olá')
-
   })
 
   it('Deve simular um erro do servidor - usando intercept', () => {
     cy.intercept('POST', 'api/login', {
-      statusCode: 500
+      statusCode: 500,
     }).as('erroServer')
-    cy.loginErro('usuario@teste.com', 'user123')
+    cy.login('usuario@teste.com', 'user123', false)
     cy.wait('@erroServer')
     cy.get('#alert-container').should('contain', 'Erro de conexão. Tente novamente.')
   });

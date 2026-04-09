@@ -33,15 +33,6 @@ Cypress.Commands.add('login', (email, senha, sucesso = true) => {
     if (sucesso) {
         cy.url().should('include', 'dashboard')
     }
-
-
-})
-
-Cypress.Commands.add('loginErro', (email, senha) => {
-    cy.visit('login.html')
-    cy.get('#email').type(email)
-    cy.get('#password').type(senha)
-    cy.get('#login-btn').click()
 })
 
 Cypress.Commands.add('loginApp', (email, senha) => {
@@ -54,11 +45,11 @@ Cypress.Commands.add('loginApp', (email, senha) => {
         }
     }).then((response) => {
         expect(response.status).to.equal(200)
-        //Criar o estado da aplicação 
+        // Criar o estado da aplicação
         window.localStorage.setItem('authToken', response.body.token)
-
         cy.visit('dashboard.html')
         cy.get('h4').should('contain', 'Olá')
+
     })
 })
 
