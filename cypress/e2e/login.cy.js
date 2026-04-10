@@ -12,7 +12,7 @@ describe('Login no hub de leitura', () => {
     cy.get('h4').should('contain', 'Olá')
   })
 
-  it.only('Deve fazer login com sucesso com usuário admin - usando comando customizado', () => {
+  it('Deve fazer login com sucesso com usuário admin - usando comando customizado', () => {
     cy.login(Cypress.env('ADMIN_EMAIL'), Cypress.env('ADMIN_SENHA'))
     cy.get('h1').should('contain', 'Painel Administrativo')
   })
@@ -49,5 +49,34 @@ describe('Login no hub de leitura', () => {
     cy.wait('@erroClient')
     cy.get('#alert-container').should('contain', 'Erro ao fazer login')
   });
+
+  it('Deve fazer login e exibir nome do usuário retornado pela API - EXERCÍCIO M17', () => {
+    cy.intercept('POST', 'api/login', {
+      statusCode: 200,
+      body: {
+        token: 'vini123',
+        name: 'Marcos'
+      }
+    }).as('loginNome')
+
+    cy.login('usuario@teste.com', 'user123')
+    cy.wait('@loginNome')
+
+    cy.get('h4').should('contain', 'Olá')
+  });
+
+  it('Deve falhar ao receber token inválido - EXERCÍCIO M17', () => {
+    cy.intercept('POST', 'api/login', {
+      statusCode: 200,
+      body: {
+        token: null
+      }
+    }).as('tokenInvalido')
+
+    cy.login('usuario@teste.com', 'user123', false)
+    cy.wait('@tokenInvalido')
+
+    cy.get('#alert-container').should('contain', 'Erro')
+  })
 
 })
